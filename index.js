@@ -29,6 +29,7 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     // await client.connect();
     const postCollection = client.db("volunteerDB").collection("posts")
+    const requestCollection = client.db("volunteerDB").collection("requestPosts")
 
 
     // need volunteer post get mathode
@@ -56,6 +57,27 @@ async function run() {
    res.send(result)
    })
 
+
+   // -------------------------------VOLUNTEER REQUEST POST ADDED IN DATABASE 
+
+   app.post("/addRequest/:requestId" , async (req,res) =>{
+    const id =req.params.requestId
+    const newRequest  = req.body;
+    const member = newRequest.member;
+    newRequest.member = parseInt(member)
+    const result = await requestCollection.insertOne(newRequest)
+    if(result.acknowledged){
+      await postCollection.updateOne(
+        {_id: new ObjectId(id)},
+        {
+          $inc:{
+            member: -1,
+          },
+        }
+      )
+    }
+    res.send(result)
+   })
 
 
 
