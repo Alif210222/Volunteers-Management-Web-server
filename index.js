@@ -66,6 +66,7 @@ async function run() {
     const member = newRequest.member;
     newRequest.member = parseInt(member)
     const result = await requestCollection.insertOne(newRequest)
+
     if(result.acknowledged){
       await postCollection.updateOne(
         {_id: new ObjectId(id)},
@@ -74,6 +75,7 @@ async function run() {
             member: -1,
           },
         }
+
       )
     }
     res.send(result)
@@ -81,6 +83,7 @@ async function run() {
 
 
 
+   
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
