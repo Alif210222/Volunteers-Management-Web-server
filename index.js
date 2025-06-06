@@ -49,8 +49,18 @@ async function run() {
       res.send(result)
      })
 
+// need volunteer post data get by email for my post section
 
-    // need volunteer data 
+   app.get("/myPost/:email", async(req,res) =>{
+          const email = req.params.email;
+          const query = {email: email}
+          const result = await postCollection.find(query).toArray()
+          res.send(result)
+   })
+
+
+
+    // need volunteer data save in database 
 
    app.post("/addPost",async(req,res) =>{
    const newPost  = req.body;
