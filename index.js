@@ -71,6 +71,19 @@ async function run() {
    })
 
 
+// post data update in database 
+   app.put("/updatePost/:id" , async (req,res) =>{ 
+   const id = req.params.id;
+   const filter = {_id: new ObjectId(id)}
+   const options = {upsert:true}
+   const updatePost = req.body;
+   const updateDoc = {
+     $set : updatePost
+   }
+   const result = await postCollection.updateOne(filter,updateDoc,options)
+   res.send(result)
+   })
+
 
 // -----------------------------------    volunteer  section
    
