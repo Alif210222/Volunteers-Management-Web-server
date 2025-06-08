@@ -72,11 +72,15 @@ async function run() {
 
 
 // post data update in database 
-   app.put("/updatePost/:id" , async (req,res) =>{ 
+   app.put("/updatePost/:id" , async (req,res) =>{
+    const updatePost = req.body; 
+    const member = updatePost.member;
+    updatePost.member = parseInt(member) 
    const id = req.params.id;
    const filter = {_id: new ObjectId(id)}
    const options = {upsert:true}
-   const updatePost = req.body;
+   
+   
    const updateDoc = {
      $set : updatePost
    }
@@ -92,9 +96,6 @@ async function run() {
          const result = await  postCollection.deleteOne(filter)
          res.send(result)
    })
-
-
-
 
 
 
@@ -135,6 +136,15 @@ async function run() {
     res.send(result)
    })
 
+
+   // request post delete mathode
+
+      app.delete("/deleteRequest/:id", async(req,res)=>{
+        const id = req.params.id;
+        const  filter = {_id: new ObjectId(id)}
+        const result = await   requestCollection.deleteOne(filter)
+        res.send(result)
+      } )
 
 
 
