@@ -71,7 +71,22 @@ async function run() {
    })
 
 
-   // -------------------------------VOLUNTEER REQUEST POST ADDED IN DATABASE 
+
+// -----------------------------------    volunteer  section
+   
+
+// get volunteer request post by email
+
+   app.get("/requestPost/:email", async(req,res) =>{
+          const email = req.params.email;
+          const query = {volunteerEmail: email}
+          const result = await requestCollection.find(query).toArray()
+          res.send(result)
+   })
+
+
+
+   // VOLUNTEER REQUEST POST ADDED IN DATABASE 
 
    app.post("/addRequest/:requestId" , async (req,res) =>{
     const id =req.params.requestId
