@@ -37,10 +37,23 @@ async function run() {
 
     // need volunteer post get mathode
      app.get("/posts", async (req,res) =>{
-        const result = await postCollection.find().toArray()
+      const {searchParams} = req.query;
+      let query = {}
+        if(searchParams){
+           query = {title:{ $regex: searchParams, $options:"i"}}
+        } 
+        const result = await postCollection.find(query).toArray()
         res.send(result)
      })
 
+     // data get by based on upcomming date 
+      
+     app.get("/recentPost", async(req,res) =>{
+      const result = await postCollection.find().sort({date:1}).limit(6).toArray()
+      res.send(result)
+     })
+
+     
      // get single data from database 
      app.get("/postDetails/:id" , async (req,res) =>{
       const id = req.params.id;
