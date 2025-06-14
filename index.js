@@ -39,24 +39,16 @@ admin.initializeApp({
 
 const verifyFirebaseToken = async (req,res,next) =>{
       //  console.log("hreaders token in the middleware" ,  req.headers)
-
-
       const authHeader = req?.headers?.authorization;
-      console.log( "token ----->   ",authHeader)
-
       if(!authHeader){
-        console.log("error  astece")
+        // console.log("error  astece")
         return res.status(401).send({ message: "unauthorized access !  ?"})
       }
        
-      
-      const token = authHeader.split(' ')[1]
-    //  console.log(token)
-
-        // next();
+      const token = authHeader.split(' ')[1]   
       try{
         const decoded = await admin.auth().verifyIdToken(token)
-        console.log("decoded token" , decoded)
+        // console.log("decoded token" , decoded)
         req.decoded= decoded;
         next();
       }
@@ -112,9 +104,9 @@ async function run() {
 
      
      // get single data from database 
-     app.get("/postDetails/:id" ,  async (req,res) =>{
+     app.get("/postDetails/:id" ,verifyFirebaseToken,  async (req,res) =>{
       const id = req.params.id;
-      console.log(id)
+      // console.log("-----------> " , id)
       const query = {_id: new ObjectId(id)}
       const result = await postCollection.findOne(query)
       res.send(result)
@@ -143,7 +135,7 @@ async function run() {
 
 
 // post data update in database 
-   app.put("/updatePost/:id" , async (req,res) =>{
+   app.put("/updatePost/:id" ,verifyFirebaseToken, async (req,res) =>{
     const updatePost = req.body; 
     // console.log("--------------------------->")
     const member = updatePost.member;
