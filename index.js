@@ -4,7 +4,9 @@ const cors = require("cors")
 const app = express()
 const port =process.env.PORT || 3000
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
+const admin = require("firebase-admin");
 
+const serviceAccount = require("./firebase-admin-service-key.json.json");
 
 
 
@@ -13,8 +15,6 @@ app.use(cors())
 
 
 // CONNECT TO DATABASE 
-
-
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.bkye2zi.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
@@ -26,6 +26,63 @@ const client = new MongoClient(uri, {
     deprecationErrors: true,
   }
 });
+
+
+
+
+// VERIFY FIREBASE TOKEN
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount)
+});
+
+
+const verifyFirebaseToken = async (req,res,next) =>{
+      //  console.log("hreaders token in the middleware" ,  req.headers)
+
+
+      const authHeader = req?.headers?.authorization;
+      console.log( "token ----->   ",authHeader)
+
+      if(!authHeader){
+        console.log("error  astece")
+        return res.status(401).send({ message: "unauthorized access !  ?"})
+      }
+       
+      
+      const token = authHeader.split(' ')[1]
+    //  console.log(token)
+
+        // next();
+      try{
+        const decoded = await admin.auth().verifyIdToken(token)
+        console.log("decoded token" , decoded)
+        req.decoded= decoded;
+        next();
+      }
+
+      catch(error){
+        return res.status(401).send({message: "unauthorized access !!!!"})
+      }    
+      
+}
+
+
+
+// verify token email 
+
+const verifyTokenEmail = (req,res,next) =>{
+     if(req.params.email !== req.decoded.email){
+      return res.status(403).send({message: "forbidden access"})
+     }  
+
+    //  console.log("params email------", req.params.email)
+    //  console.log("decoded  email------", req.decoded.email)
+     next();
+}
+
+
+
 
 async function run() {
   try {
@@ -55,8 +112,9 @@ async function run() {
 
      
      // get single data from database 
-     app.get("/postDetails/:id" , async (req,res) =>{
+     app.get("/postDetails/:id" ,  async (req,res) =>{
       const id = req.params.id;
+      console.log(id)
       const query = {_id: new ObjectId(id)}
       const result = await postCollection.findOne(query)
       res.send(result)
@@ -64,7 +122,7 @@ async function run() {
 
 // need volunteer post data get by email for my post section
 
-   app.get("/myPost/:email", async(req,res) =>{
+   app.get("/myPost/:email",verifyFirebaseToken,verifyTokenEmail,   async(req,res) =>{
           const email = req.params.email;
           const query = {email: email}
           const result = await postCollection.find(query).toArray()
@@ -75,7 +133,7 @@ async function run() {
 
     // need volunteer data save in database 
 
-   app.post("/addPost",async(req,res) =>{
+   app.post("/addPost",verifyFirebaseToken, async(req,res) =>{
    const newPost  = req.body;
    const member = newPost.member
    newPost.member = parseInt(member)
@@ -87,6 +145,7 @@ async function run() {
 // post data update in database 
    app.put("/updatePost/:id" , async (req,res) =>{
     const updatePost = req.body; 
+    // console.log("--------------------------->")
     const member = updatePost.member;
     updatePost.member = parseInt(member) 
    const id = req.params.id;
@@ -117,7 +176,7 @@ async function run() {
 
 // get volunteer request post by email
 
-   app.get("/requestPost/:email", async(req,res) =>{
+   app.get("/requestPost/:email",verifyFirebaseToken,verifyTokenEmail, async(req,res) =>{
           const email = req.params.email;
           const query = {volunteerEmail: email}
           const result = await requestCollection.find(query).toArray()
