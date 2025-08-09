@@ -102,13 +102,13 @@ async function run() {
      // data get by based on upcomming date 
       
      app.get("/recentPost", async(req,res) =>{
-      const result = await postCollection.find().sort({date:1}).limit(6).toArray()
+      const result = await postCollection.find().sort({date:1}).limit(8).toArray()
       res.send(result)
      })
 
      
      // get single data from database 
-     app.get("/postDetails/:id" ,verifyFirebaseToken,  async (req,res) =>{
+     app.get("/postDetails/:id" ,  async (req,res) =>{
       const id = req.params.id;
       // console.log("-----------> " , id)
       const query = {_id: new ObjectId(id)}
